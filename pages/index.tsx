@@ -1,3 +1,5 @@
+import type { StaticPropsContext } from "@takazudo/zfb/content";
+
 import DefaultLayout from "../layouts/default";
 import type { BlogEntry, BlogFrontmatter } from "../lib/types";
 
@@ -5,13 +7,13 @@ import type { BlogEntry, BlogFrontmatter } from "../lib/types";
  * The homepage lists every post in the `blog` collection, newest first. We
  * intentionally do not paginate here — pagination is shown on
  * `/blog/page/[page]` so each route demonstrates exactly one concept.
+ *
+ * `getStaticProps` reads metadata only. No post body is prepared.
  */
-export async function getStaticProps() {
-  const { getCollection } = await import("@takazudo/zfb/content");
-  const posts = await getCollection<BlogFrontmatter>("blog");
-  // Avoid mutating the array returned by `getCollection`: future
-  // implementations may share the array between routes, and a sort()
-  // call here would silently re-order it for everyone.
+export async function getStaticProps({ content }: StaticPropsContext) {
+  const posts = await content.list<"blog", BlogFrontmatter>("blog");
+  // `list` returns a frozen array. Sort a copy so this route cannot
+  // reorder the collection for anyone else.
   const sorted = [...posts].sort((a, b) => b.data.date.localeCompare(a.data.date));
   return { props: { posts: sorted } };
 }
@@ -33,8 +35,8 @@ export default function HomePage({ posts }: Props) {
       <h2 class="section-label">Recent posts</h2>
       <ul class="post-list">
         {posts.map((post) => (
-          <li key={post.slug}>
-            <a href={`/blog/${post.slug}`}>{post.data.title}</a>
+          <li key={post.id}>
+            <a href={`/blog/${post.id}`}>{post.data.title}</a>
             <div class="post-meta">
               <time datetime={post.data.date}>{post.data.date}</time>
               {post.data.description ? <> · {post.data.description}</> : null}

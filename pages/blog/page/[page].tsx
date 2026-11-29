@@ -1,4 +1,5 @@
-import type { PaginatedPage } from "@takazudo/zfb/paginate";
+import type { PathsContext } from "@takazudo/zfb/content";
+import { paginate, type PaginatedPage } from "@takazudo/zfb/paginate";
 
 import DefaultLayout from "../../../layouts/default";
 import type { BlogEntry, BlogFrontmatter } from "../../../lib/types";
@@ -7,12 +8,10 @@ import type { BlogEntry, BlogFrontmatter } from "../../../lib/types";
  * Paginated index of blog posts. With `pageSize: 3` and 5 posts the runtime
  * emits `/blog/page/1` and `/blog/page/2`. The `paginate()` helper from
  * `zfb/paginate` is the canonical zfb shape for this — see /api/paginate
- * in the docs.
+ * in the docs. Listing pages need metadata only, so nothing is prepared.
  */
-export async function paths() {
-  const { getCollection } = await import("@takazudo/zfb/content");
-  const { paginate } = await import("@takazudo/zfb/paginate");
-  const posts = await getCollection<BlogFrontmatter>("blog");
+export async function paths({ content }: PathsContext) {
+  const posts = await content.list<"blog", BlogFrontmatter>("blog");
   const sorted = [...posts].sort((a, b) => b.data.date.localeCompare(a.data.date));
   return paginate(sorted, { pageSize: 3, param: "page" });
 }
@@ -34,8 +33,8 @@ export default function BlogIndexPage({ page }: Props) {
       </header>
       <ul class="post-list">
         {page.data.map((post) => (
-          <li key={post.slug}>
-            <a href={`/blog/${post.slug}`}>{post.data.title}</a>
+          <li key={post.id}>
+            <a href={`/blog/${post.id}`}>{post.data.title}</a>
             <div class="post-meta">
               <time datetime={post.data.date}>{post.data.date}</time>
               {post.data.description ? <> · {post.data.description}</> : null}

@@ -96,11 +96,11 @@ Flag anything that touches a surface this project uses:
 | `defineConfig` schema (`@takazudo/zfb/config`) | `zfb.config.ts` — `base`, `wind` (`reset: "owned-v1"`, `authoredClasses`), `collections` |
 | zudo-wind reset + candidate scanning | `owned-v1` reset under all authored CSS, plus a preflight-parity block in `styles/global.css` `@layer base` (fonts, `small`, `sub`/`sup`, `hr`, `button`; zfb#3382) — revisit it if `owned-v1` changes; every `class="…"` token is scanned. As of zfb 6.0.1, spec 1 revision 14 classifies BEM `__` names as ordinary classes (`zfb wind explain admonition__title`), so `wind.authoredClasses` is unset. The #3365 allowlist was the 3.x workaround. Watch reset contents and candidate-grammar changes |
 | zudo-react JSX runtime (`@takazudo/zfb/zudo-react`) | `tsconfig.json` `jsxImportSource`; `Child` in `layouts/default.tsx` / `components/note.tsx`; HTML attribute spellings (`class`, `charset`, `datetime`); `rawHtml` for the theme bootstrap script |
-| Content collections API (`@takazudo/zfb/content`) | `pages/index.tsx`, `pages/blog/[slug].tsx`, `pages/tags/[tag].tsx` |
+| Content collections API (`@takazudo/zfb/content` `ctx.content.list` / `prepare`) | `pages/index.tsx`, `pages/blog/[slug].tsx`, `pages/blog/page/[page].tsx`, `pages/tags/[tag].tsx` |
 | Pagination API (`@takazudo/zfb/paginate`) | `pages/blog/page/[page].tsx` |
 | Dynamic-route contracts (`paths()`, `getStaticProps()`) | all files under `pages/` with `[bracket]` names |
 | Islands + signals runtime (`<Island>`, `signal`/`computed`/`getScope`) | `components/theme-toggle.tsx` island (setup-once, `onActivate` + `effect`, `on:click`), hydrated via `<Island when="idle">` in `layouts/default.tsx` |
-| Content type shapes (`CollectionEntry`, `defaultComponents`, `components` prop) | `lib/types.ts` (`BlogEntry = CollectionEntry<BlogFrontmatter>`); `<post.Content components={{ ...defaultComponents, Note }} />` in `pages/blog/[slug].tsx` |
+| Content type shapes (`EntryMeta`, `PreparedEntry`, `defaultComponents`, `components` prop) | `lib/types.ts` (`BlogEntry = EntryMeta<BlogFrontmatter>`, `PreparedPost = PreparedEntry<BlogFrontmatter>`); `<prepared.Content components={{ ...defaultComponents, Note }} />` in `pages/blog/[slug].tsx` |
 | CSS pipeline (authored CSS + generated layer order) | `styles/global.css` (`@layer base` / `@layer components` above wind's `zw-reset`), emitted `styles-*.css` |
 | CLI commands (`zfb dev/build/preview/check`) | `package.json` scripts |
 | Markdown / MDX pipeline | `content/blog/*.md`, `content/blog/*.mdx` |

@@ -1,14 +1,15 @@
+import type { PathsContext } from "@takazudo/zfb/content";
+
 import DefaultLayout from "../../layouts/default";
 import type { BlogEntry, BlogFrontmatter } from "../../lib/types";
 
 /**
  * One static page per unique tag. The renderer evaluates `paths()` once,
  * collects every tag mentioned across the collection, and emits a route for
- * each.
+ * each. Metadata only — tag pages do not render post bodies.
  */
-export async function paths() {
-  const { getCollection } = await import("@takazudo/zfb/content");
-  const posts = await getCollection<BlogFrontmatter>("blog");
+export async function paths({ content }: PathsContext) {
+  const posts = await content.list<"blog", BlogFrontmatter>("blog");
   const byTag = new Map<string, BlogEntry[]>();
   for (const post of posts) {
     for (const tag of post.data.tags ?? []) {
@@ -18,7 +19,7 @@ export async function paths() {
     }
   }
   return Array.from(byTag.entries()).map(([tag, group]) => {
-    // Don't mutate the bucket array in place — see also pages/index.tsx.
+    // `list` returns a frozen array. Sort a copy — see pages/index.tsx.
     const sorted = [...group].sort((a, b) => b.data.date.localeCompare(a.data.date));
     return {
       params: { tag },
@@ -42,8 +43,8 @@ export default function TagPage({ tag, posts }: Props) {
       </header>
       <ul class="post-list">
         {posts.map((post) => (
-          <li key={post.slug}>
-            <a href={`/blog/${post.slug}`}>{post.data.title}</a>
+          <li key={post.id}>
+            <a href={`/blog/${post.id}`}>{post.data.title}</a>
             <div class="post-meta">
               <time datetime={post.data.date}>{post.data.date}</time>
             </div>

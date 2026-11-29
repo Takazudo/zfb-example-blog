@@ -15,7 +15,7 @@ type Props = {
  *
  * The point of this component in the basic-blog example is **not** to be a
  * pretty admonition — it's to prove that custom JSX in MDX content reaches
- * the page through the `components` prop on `<post.Content />`. The MDX
+ * the page through the `components` prop on `<prepared.Content />`. The MDX
  * post writes `<Note title="...">…</Note>` and the per-post route in
  * `pages/blog/[slug].tsx` passes `Note` in alongside `defaultComponents`.
  *
