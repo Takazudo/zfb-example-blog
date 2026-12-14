@@ -1,25 +1,4 @@
-# Cloudflare Workers (static assets) deploy for this zfb example.
-#
-#   build   — always runs (push + PR): install, typecheck (`zfb check`), build
-#             (`zfb build`). Needs no Cloudflare credentials, so a fresh clone or
-#             a fork is green immediately. This is the real correctness gate.
-#   deploy  — push to `main` only: `wrangler deploy` (uploads the Worker AND
-#             attaches the custom domain from wrangler.toml), then the live-site
-#             smoke test.
-#   preview — pull requests only: uploads a preview version and comments its URL
-#             on the PR. Uses `wrangler versions upload`, which does NOT touch
-#             routes, so previews never publish to the custom domain.
-#
-# Both credentialed jobs SELF-SKIP when secrets.CLOUDFLARE_API_TOKEN is unset,
-# so the repo is not red-by-design before Cloudflare is wired up (and so fork
-# PRs, which never receive secrets, stay green).
-#
-# Enable deploys by adding, in repo Settings -> Secrets and variables -> Actions:
-#   CLOUDFLARE_API_TOKEN   token with Account · Workers Scripts: Edit,
-#                          Account · Account Settings: Read, and
-#                          Zone · Workers Routes: Edit (required by the custom
-#                          domain — see docs/cloudflare-setup.md)
-#   CLOUDFLARE_ACCOUNT_ID  target Cloudflare account id
+# Assets-only Worker. Build with ZFB, then deploy tested dist files via cf.
 name: Deploy
 
 on:
@@ -58,6 +37,8 @@ jobs:
         run: pnpm typecheck
       - name: Build
         run: pnpm build
+      - name: Validate assets-only deploy without credentials
+        run: pnpm exec cf deploy ./dist --dry-run
 
   deploy:
     name: Deploy to Cloudflare Workers
@@ -96,7 +77,7 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-        run: pnpm exec wrangler deploy
+        run: pnpm exec cf deploy ./dist
 
       # Only an over-the-wire check can prove the custom domain is actually
       # attached and serving this site; the deploy step above succeeds even when
@@ -161,23 +142,13 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
-          # Machine-readable NDJSON record of what wrangler did. The account's
-          # workers.dev subdomain is not known here, so the preview URL cannot be
-          # templated — and scraping the human-readable stdout is brittle. This
-          # file is the interface wrangler provides for CI.
-          WRANGLER_OUTPUT_FILE_PATH: ${{ runner.temp }}/wrangler-output.ndjson
         run: |
-          pnpm exec wrangler versions upload \
+          pnpm exec cf workers versions create ./dist \
             --preview-alias "pr-${PR_NUMBER}" \
-            --message "Preview for PR #${PR_NUMBER}"
-
-          PREVIEW_URL=$(jq -r 'select(.type == "version-upload") | .preview_alias_url // empty' \
-            "$WRANGLER_OUTPUT_FILE_PATH" | head -1)
-
+            --message "Preview for PR #${PR_NUMBER}" 2>&1 | tee upload.log
+          PREVIEW_URL=$(grep -oE "https://pr-${PR_NUMBER}-[a-z0-9.-]+\.workers\.dev" upload.log | head -1 || true)
           if [ -z "$PREVIEW_URL" ]; then
-            # Preview URLs additionally require the account to have a workers.dev
-            # subdomain with preview routing enabled (see wrangler.toml).
-            echo "::notice::Preview version uploaded, but no preview URL was reported — skipping the PR comment."
+            echo "::notice::Version uploaded without a workers.dev preview alias URL."
           fi
           echo "preview_url=${PREVIEW_URL}" >> "$GITHUB_OUTPUT"
 

@@ -5,7 +5,7 @@
 // fine, but the custom domain is not attached, points at the wrong Worker, or
 // serves someone else's content. Only an over-the-wire check against the real
 // hostname can catch that — no unit or build-level test can see it. This runs
-// in CI after `wrangler deploy` (see .github/workflows/deploy.yml).
+// in CI after `cf deploy ./dist` (see .github/workflows/deploy.yml).
 //
 // SKIP vs FAIL — the important design decision:
 //
@@ -52,7 +52,7 @@ import { Resolver } from "node:dns/promises";
 import { isIP } from "node:net";
 
 const BASE_URL =
-  process.argv[2] ?? process.env.SMOKE_BASE_URL ?? "https://zfb-example-blog.takazudomodular.com";
+  process.argv[2] ?? process.env.SMOKE_BASE_URL ?? "https://zfb-example-blog.zudolab.dev";
 
 // When set, every skip below becomes exit 1. See the header.
 const REQUIRE_LIVE = /^(1|true)$/i.test(process.env.SMOKE_REQUIRE_LIVE ?? "");
@@ -62,7 +62,7 @@ const REQUIRE_LIVE = /^(1|true)$/i.test(process.env.SMOKE_REQUIRE_LIVE ?? "");
 // 200) — these strings prove THIS blog is what the domain serves.
 //
 // `status` defaults to 200. The 404 entry is the only one that overrides it:
-// wrangler.toml sets not_found_handling = "404-page", which is pure edge
+// cloudflare.config.ts sets notFoundHandling = "404-page", which is pure edge
 // behaviour — no build or unit check can observe it, so an over-the-wire
 // assertion is the only thing that can prove unmatched paths serve our styled
 // page rather than Cloudflare's bare bodyless 404.
@@ -284,7 +284,7 @@ async function main() {
 
   if (!dns.ipv4 && !dns.ipv6) {
     return finishNotReady(
-      `${hostname} has no DNS record yet. The custom domain is attached by \`wrangler deploy\` and needs \`Zone · Workers Routes · Edit\` on CLOUDFLARE_API_TOKEN; see docs/cloudflare-setup.md.`,
+      `${hostname} has no DNS record yet. The custom domain is attached by \`cf deploy ./dist\` and needs \`Zone · Workers Routes · Edit\` on CLOUDFLARE_API_TOKEN; see docs/cloudflare-setup.md.`,
     );
   }
 
