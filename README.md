@@ -75,8 +75,7 @@ the custom domain **https://zfb-example-blog.zudolab.dev/**.
 
 The site is a pure static build, so the Worker is **assets-only**: there is no
 Worker script, just `dist/` served from Cloudflare's edge. All of that is
-attached in the Cloudflare dashboard; `cf deploy ./dist` uploads
-the assets and attaches the custom domain.
+configured in the Cloudflare dashboard; `cf deploy ./dist` uploads the assets without changing the domain.
 
 The workflow has three jobs:
 
@@ -114,6 +113,5 @@ pnpm preview --port 4321 --host 127.0.0.1   # in another terminal
 SMOKE_BASE_URL=http://127.0.0.1:4321 node scripts/smoke.mjs
 SMOKE_BASE_URL=https://zfb-example-blog.zudolab.dev node scripts/smoke.mjs
 ```
-
 
 The deploy token only needs access to deploy the existing Worker. Custom domains are managed in the Cloudflare dashboard; CI does not modify them.
