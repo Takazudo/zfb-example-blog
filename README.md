@@ -1,11 +1,11 @@
 # zfb-example-blog
 
 A polished blog built with [zfb](https://github.com/Takazudo/zudo-front-builder)
-(`zudo-front-builder`) 8.1.4 — a Rust-orchestrated static site builder with
+(`zudo-front-builder`) 9.0.3 — a Rust-orchestrated static site builder with
 server-rendered pages written in zfb's own JSX runtime (zudo-react) and
 selective client-side hydration ("islands").
 
-**Live demo:** https://zfb-example-blog.takazudomodular.com/
+**Live demo:** https://zfb-example-blog.zudolab.dev/
 
 This is one of three official standalone zfb example sites. It demonstrates the
 smallest realistic shape of a content-driven zfb project:
@@ -62,7 +62,7 @@ components/        note.tsx (MDX component), theme-toggle.tsx (island)
 layouts/           default.tsx — shared page chrome
 lib/               types.ts — shared BlogEntry/frontmatter types
 pages/             index.tsx + dynamic routes ([slug], page/[page], tags/[tag])
-                   404.tsx — emits a flat dist/404.html (see wrangler.toml)
+                   404.tsx — emits a flat dist/404.html (see cloudflare.config.ts)
 styles/            global.css — design tokens + authored layout/prose CSS
 zfb.config.ts      wind reset (owned-v1), blog collection
 ```
@@ -71,19 +71,18 @@ zfb.config.ts      wind reset (owned-v1), blog collection
 
 Pushes to `main` are deployed to **Cloudflare Workers** (static assets) by
 [`.github/workflows/deploy.yml`](./.github/workflows/deploy.yml), and served at
-the custom domain **https://zfb-example-blog.takazudomodular.com/**.
+the custom domain **https://zfb-example-blog.zudolab.dev/**.
 
 The site is a pure static build, so the Worker is **assets-only**: there is no
 Worker script, just `dist/` served from Cloudflare's edge. All of that is
-declared in [`wrangler.toml`](./wrangler.toml); `wrangler deploy` both uploads
-the assets and attaches the custom domain.
+configured in the Cloudflare dashboard; `cf deploy ./dist` uploads the assets without changing the domain.
 
 The workflow has three jobs:
 
 | Job       | Runs on            | What it does                                                     |
 | --------- | ------------------ | ---------------------------------------------------------------- |
 | `build`   | every push and PR  | `pnpm typecheck` + `pnpm build`. No credentials — forks stay green. |
-| `deploy`  | push to `main`     | `wrangler deploy`, then the live-site smoke test.                  |
+| `deploy`  | push to `main`     | `cf deploy ./dist`, then the live-site smoke test.                  |
 | `preview` | pull requests      | Uploads a preview version and comments its URL on the PR.          |
 
 It needs the repo secrets `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`;
@@ -100,7 +99,7 @@ and checks the real hostname over the network: each check asserts an exact
 status (redirects are not followed) plus page content unique to this blog — a
 literal `200` on the homepage and a post route, and a `404` serving our own
 error page on an unmatched path, which is the only way to prove
-`not_found_handling` actually works at the edge. A deploy can report success
+`notFoundHandling` actually works at the edge. A deploy can report success
 while the custom domain is unattached or serving something else — this is the
 only check that can see that.
 
@@ -112,28 +111,7 @@ every failure is a real failure. Run it by hand against any host — for a local
 ```sh
 pnpm preview --port 4321 --host 127.0.0.1   # in another terminal
 SMOKE_BASE_URL=http://127.0.0.1:4321 node scripts/smoke.mjs
-SMOKE_BASE_URL=https://zfb-example-blog.takazudomodular.com node scripts/smoke.mjs
+SMOKE_BASE_URL=https://zfb-example-blog.zudolab.dev node scripts/smoke.mjs
 ```
 
-### Cloudflare API token permissions
-
-The `CLOUDFLARE_API_TOKEN` repo secret is a custom token (Cloudflare dashboard →
-My Profile → API Tokens → Create Custom Token) with these permissions:
-
-| Type    | Resource         | Level |
-| ------- | ---------------- | ----- |
-| Account | Workers Scripts  | Edit  |
-| Account | Account Settings | Read  |
-| Zone    | Workers Routes   | Edit  |
-
-Set **Account Resources → Include → (your account)**, and **Zone Resources →
-Include → takazudomodular.com**.
-
-**Zone · Workers Routes — Edit is required** because this repo serves a custom
-domain. Without it `wrangler deploy` uploads the Worker and then fails when it
-tries to create the route, and the domain never resolves. (This is the one
-permission the older Pages-era setup did not need, and the reason the migration
-notes say a deploy can fail on the route step alone.)
-
-A single token can be shared across all `zfb-example-*` repos if it carries the
-union of every repo's permissions.
+The deploy token only needs access to deploy the existing Worker. Custom domains are managed in the Cloudflare dashboard; CI does not modify them.
