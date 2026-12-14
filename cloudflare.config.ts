@@ -7,7 +7,6 @@ export default defineConfig({
     workersDev: true,
     previewUrls: true,
     assets: { notFoundHandling: "404-page" },
-    // Keep the old host live until the new domain is verified.
-    domains: ["zfb-example-blog.zudolab.dev", "zfb-example-blog.takazudomodular.com"],
+    // Domains are managed in the Cloudflare dashboard, not by this deploy token.
   },
 });

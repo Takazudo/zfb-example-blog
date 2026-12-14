@@ -75,7 +75,7 @@ the custom domain **https://zfb-example-blog.zudolab.dev/**.
 
 The site is a pure static build, so the Worker is **assets-only**: there is no
 Worker script, just `dist/` served from Cloudflare's edge. All of that is
-declared in [`cloudflare.config.ts`](./cloudflare.config.ts); `cf deploy ./dist` both uploads
+attached in the Cloudflare dashboard; `cf deploy ./dist` uploads
 the assets and attaches the custom domain.
 
 The workflow has three jobs:
@@ -115,25 +115,5 @@ SMOKE_BASE_URL=http://127.0.0.1:4321 node scripts/smoke.mjs
 SMOKE_BASE_URL=https://zfb-example-blog.zudolab.dev node scripts/smoke.mjs
 ```
 
-### Cloudflare API token permissions
 
-The `CLOUDFLARE_API_TOKEN` repo secret is a custom token (Cloudflare dashboard →
-My Profile → API Tokens → Create Custom Token) with these permissions:
-
-| Type    | Resource         | Level |
-| ------- | ---------------- | ----- |
-| Account | Workers Scripts  | Edit  |
-| Account | Account Settings | Read  |
-| Zone    | Workers Routes   | Edit  |
-
-Set **Account Resources → Include → (your account)**, and **Zone Resources →
-Include → zudolab.dev**.
-
-**Zone · Workers Routes — Edit is required** because this repo serves a custom
-domain. Without it `cf deploy ./dist` uploads the Worker and then fails when it
-tries to create the route, and the domain never resolves. (This is the one
-permission the older Pages-era setup did not need, and the reason the migration
-notes say a deploy can fail on the route step alone.)
-
-A single token can be shared across all `zfb-example-*` repos if it carries the
-union of every repo's permissions.
+The deploy token only needs access to deploy the existing Worker. Custom domains are managed in the Cloudflare dashboard; CI does not modify them.
