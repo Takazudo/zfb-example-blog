@@ -1,0 +1,11 @@
+# pnpm 12 defaults minimumReleaseAge to 1440 minutes. Exempt this account's
+# packages so a just-published @takazudo release can be installed immediately.
+# Name patterns are kept; do not add version-pinned exclusions here.
+minimumReleaseAgeExclude:
+  - '@takazudo/*'
+
+# pnpm 10 warned and continued when workerd's install script was not approved.
+# pnpm 12 fails the install until every script is decided. Keep the script off;
+# cf deploy uses the prebuilt @cloudflare/workerd-* binaries.
+allowBuilds:
+  workerd: false

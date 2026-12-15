@@ -43,7 +43,7 @@ pnpm install
 pnpm build
 ```
 
-Requires Node.js >= 24.0.0 and pnpm 10.x.
+Requires Node.js >= 26.15.0 and pnpm 12.29.0.
 
 ## Commands
 
