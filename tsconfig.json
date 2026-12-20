@@ -12,8 +12,7 @@
     "resolveJsonModule": true,
     "types": ["node"],
     "noEmit": true,
-    "skipLibCheck": true,
-    "baseUrl": "."
+    "skipLibCheck": true
   },
   "include": [
     "pages/**/*",
@@ -22,6 +21,7 @@
     "content/**/*",
     "lib/**/*",
     "styles/**/*",
+    "css.d.ts",
     "zfb.config.ts"
   ],
   "exclude": ["node_modules", "dist"]
