@@ -1,7 +1,7 @@
 # zfb-example-blog
 
 A polished blog built with [zfb](https://github.com/Takazudo/zudo-front-builder)
-(`zudo-front-builder`) 9.0.3 — a Rust-orchestrated static site builder with
+(`zudo-front-builder`) 10.0.1 — a Rust-orchestrated static site builder with
 server-rendered pages written in zfb's own JSX runtime (zudo-react) and
 selective client-side hydration ("islands").
 
@@ -39,11 +39,14 @@ is needed.
 ## Setup (fresh checkout)
 
 ```sh
+mise install
 pnpm install
 pnpm build
 ```
 
-Requires Node.js >= 26.15.0 and pnpm 12.29.0.
+Requires Node.js >= 26.13.1 and pnpm 12.26.0. [`mise.toml`](./mise.toml) pins
+those versions; run `mise install` (or otherwise put Node.js 26.13.1 and pnpm
+12.26.0 on `PATH`) before `pnpm install`.
 
 ## Commands
 
@@ -65,6 +68,7 @@ pages/             index.tsx + dynamic routes ([slug], page/[page], tags/[tag])
                    404.tsx — emits a flat dist/404.html (see cloudflare.config.ts)
 styles/            global.css — design tokens + authored layout/prose CSS
 zfb.config.ts      wind reset (owned-v1), blog collection
+mise.toml          Node.js 26.13.1 and pnpm 12.26.0
 ```
 
 ## Deployment
