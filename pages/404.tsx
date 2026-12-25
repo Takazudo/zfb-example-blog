@@ -3,8 +3,8 @@ import DefaultLayout from "../layouts/default";
 /**
  * The not-found page. zfb special-cases a top-level `404.tsx` and emits a FLAT
  * `dist/404.html` — not `dist/404/index.html` like every other route. That exact
- * filename is what Cloudflare's `not_found_handling = "404-page"` looks for when
- * a request matches no asset (see wrangler.toml), and what `zfb preview` serves
+ * filename is what Cloudflare's `notFoundHandling: "404-page"` looks for when
+ * a request matches no asset (see cloudflare.config.ts), and what `zfb preview` serves
  * locally, so preview and production behave the same.
  */
 export default function NotFoundPage() {
