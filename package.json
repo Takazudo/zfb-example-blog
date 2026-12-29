@@ -15,8 +15,8 @@
     "typecheck": "zfb check"
   },
   "dependencies": {
-    "@takazudo/zfb": "10.1.0",
-    "@takazudo/zfb-runtime": "10.1.0"
+    "@takazudo/zfb": "10.2.1",
+    "@takazudo/zfb-runtime": "10.2.1"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
