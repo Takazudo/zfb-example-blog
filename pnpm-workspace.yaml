@@ -9,3 +9,6 @@ minimumReleaseAgeExclude:
 # cf deploy uses the prebuilt @cloudflare/workerd-* binaries.
 allowBuilds:
   workerd: false
+
+trustPolicyExclude:
+  - '@takazudo/*'
